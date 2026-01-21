@@ -1,0 +1,197 @@
+document_type: tractor_invoice
+version: 1.1
+
+globals:
+  currency_locale: en_IN
+  date_locale: en
+  header_zone_ratio: 0.15
+  footer_zone_ratio: 0.15
+  keyword_search_radius_px: 150
+
+
+fields:
+
+  quotation_number:
+    type: ALPHANUM
+    semantic_type: IDENTIFIER
+    description: "Unique quotation or invoice reference number"
+    strategies:
+      - near_keywords
+    anchors:
+      - quotation
+      - invoice
+      - reference
+    constraints:
+      min_length: 4
+      must_be_unique: true
+
+
+  quotation_date:
+    type: DATE
+    semantic_type: DATE
+    description: "Date of quotation or invoice"
+    strategies:
+      - near_keywords
+      - first_date
+    anchors:
+      - date
+      - invoice date
+    constraints:
+      not_future: true
+
+
+  dealer_name:
+    type: ALPHA
+    semantic_type: ENTITY
+    description: "Dealer or distributor name"
+    strategies:
+      - header_text
+      - near_keywords
+    anchors:
+      - dealer
+      - distributor
+      - authorized
+    constraints:
+      min_length: 4
+
+
+  dealer_address:
+    type: ALPHANUM
+    semantic_type: ENTITY
+    description: "Dealer address block"
+    strategies:
+      - near_keywords
+    anchors:
+      - address
+
+
+  customer_name:
+    type: ALPHA
+    semantic_type: ENTITY
+    description: "Customer or buyer name"
+    strategies:
+      - near_keywords
+    anchors:
+      - customer
+      - buyer
+    constraints:
+      min_length: 3
+
+
+  tractor_model:
+    type: ALPHANUM
+    semantic_type: IDENTIFIER
+    description: "Tractor model name or variant"
+    strategies:
+      - near_keywords
+    anchors:
+      - model
+      - tractor
+      - description
+
+
+  tractor_hp:
+    type: NUMBER
+    semantic_type: SPEC
+    description: "Horsepower rating of tractor"
+    strategies:
+      - near_keywords
+      - numeric_with_unit
+    anchors:
+      - hp
+      - horsepower
+    constraints:
+      min: 10
+      max: 200
+
+
+  base_price:
+    type: CURRENCY
+    semantic_type: AMOUNT
+    description: "Base price of tractor before taxes"
+    strategies:
+      - near_keywords
+    anchors:
+      - base price
+      - ex showroom
+    constraints:
+      min: 10000
+
+
+  tax_amount:
+    type: CURRENCY
+    semantic_type: AMOUNT
+    description: "Tax or GST amount"
+    strategies:
+      - near_keywords
+    anchors:
+      - tax
+      - gst
+    constraints:
+      min: 0
+
+
+  total_amount:
+    type: CURRENCY
+    semantic_type: AMOUNT
+    description: "Final total amount payable"
+    strategies:
+      - max_value
+      - near_keywords
+    anchors:
+      - total
+      - grand total
+      - net amount
+    constraints:
+      min: 10000
+      must_be_max: true
+      must_be_unique: true
+
+
+  loan_amount:
+    type: CURRENCY
+    semantic_type: AMOUNT
+    description: "Loan amount financed"
+    strategies:
+      - near_keywords
+    anchors:
+      - loan
+      - finance
+    constraints:
+      min: 10000
+    relations:
+      less_than: total_amount
+
+
+  down_payment:
+    type: CURRENCY
+    semantic_type: AMOUNT
+    description: "Down payment or margin amount"
+    strategies:
+      - near_keywords
+    anchors:
+      - down payment
+      - margin
+      - advance
+    constraints:
+      min: 0
+    relations:
+      less_than: total_amount
+
+
+  signature_present:
+    type: VISUAL
+    semantic_type: INDICATOR
+    description: "Presence of handwritten signature"
+    strategies:
+      - image_detector
+    detector_type: signature
+
+
+  stamp_present:
+    type: VISUAL
+    semantic_type: INDICATOR
+    description: "Presence of dealer stamp or seal"
+    strategies:
+      - image_detector
+    detector_type: stamp
